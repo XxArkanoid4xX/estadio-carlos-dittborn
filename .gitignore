@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.vercel/
+.env
+.env.*
+.checks/
+test-results/
+playwright-report/
+*.local
+*.log
+.DS_Store
+Thumbs.db

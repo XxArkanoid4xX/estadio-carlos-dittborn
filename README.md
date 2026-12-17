@@ -72,3 +72,11 @@ Se requiere Node.js 24. `DITTBORN_URL` selecciona la dirección probada. `DITTBO
 Vercel usa el preset Vite, instala con `npm ci`, compila con `npm run build` y publica `dist` desde `main`. La carpeta local, el repositorio y el proyecto Vercel del Carlos Dittborn son independientes. Las fotos de referencia que no se muestran en la página, los materiales de prueba y los archivos de entorno quedan fuera del despliegue.
 
 La escena reconstruye visualmente el estadio y sus alrededores inmediatos con evidencia fotográfica y documental. Una inspección en terreno sería necesaria para validar pendientes, medidas exactas, visibilidad, numeración y rutas de acceso. La confirmación permanece en la sesión y no emite entradas ni procesa pagos.
+
+## Bloques y luz del partido
+
+El selector permite elegir tribuna, bloque, fila y asiento por separado. Buscar un código o pulsar una butaca sincroniza ese bloque con el plano de localidades.
+
+El sol se calcula con la hora civil de Chile y un eje de cancha orientado 17,7° al este del norte verdadero. Se estima la exposición por asiento a partir de la cubierta y obstáculos 3D. La iluminación nocturna distingue cuatro proyectores y dos mapas de sombras. [Cancha de referencia](https://www.openstreetmap.org/way/104367059).
+
+Las aceras, cruces y fachadas esquemáticas del acceso hacia avenida 18 de Septiembre dan contexto a la explanada. Las medidas de obra, la fotometría y las butacas oficiales requieren fuentes adicionales.

@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { artificialPower, type SolarReading } from './solar.ts';
 import { GROUND } from './layout.ts';
 import { MeshBatch, metal } from './mesh.ts';
 
@@ -9,8 +10,8 @@ export function buildLighting(shadows:boolean) {
   const sky=new T.HemisphereLight(0xf1f2f6,0x8f7865,1.85);
   const sun=new T.DirectionalLight(0xffe7c3,2.36);
   sun.position.set(-82,110,-37);
-  sun.castShadow=shadows;
-  sun.shadow.mapSize.set(2048,2048);
+  sun.castShadow=true;
+  sun.shadow.mapSize.setScalar(shadows ? 2048 : 1024);
   Object.assign(sun.shadow.camera,{left:-116,right:116,top:116,bottom:-116,near:1,far:310});
   sun.shadow.bias=-.00034;sun.shadow.normalBias=.15;
   sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=true;
@@ -36,22 +37,39 @@ export function buildLighting(shadows:boolean) {
       const u=(col-3.5)*.615;
       lenses.box([x+u*c+s*.36,height-.13+row*.61,z-u*s+c*.36],[.45,.42,.20],'#e1e5e1',yaw);
     }
-    const spot=new T.SpotLight(0xd6e8ff,0,226,.72,.84,1.36);
+    const spot=new T.SpotLight(0xe5efff, 0, 226, .70, .82, 1.34);
     spot.position.set(x,height+.75,z);
-    spot.target.position.set(Math.sign(x)*7,.05,Math.sign(z)*22);
+    spot.target.position.set(-Math.sign(x)*8, .05, Math.sign(z)*29);
+      spot.castShadow = x * z < 0;
+      if (spot.castShadow) {
+        spot.shadow.mapSize.setScalar(shadows ? 1024 : 512);
+        spot.shadow.camera.near = 2.5;
+        spot.shadow.camera.far = 150;
+        spot.shadow.normalBias = 0.114;
+        spot.shadow.bias = -.00027;
+        spot.shadow.intensity = .67;
+      }
     spots.push(spot);
     group.add(spot,spot.target);
   }
   group.add(towers.mesh(metal),lenses.mesh(glowing,false),sky,sun,sun.target);
-  function setMode(mode:LightMode) {
-    const night=mode==='night';
-    sky.color.set(night ? '#b7c6e8' : '#f1f2f6');
-    sky.groundColor.set(night ? '#535562' : '#8f7865');
-    sky.intensity=night ? .83 : 1.87;
-    sun.intensity=night ? .27 : 2.39;
-    sun.color.set(night ? '#8faad8' : '#ffe7c3');
-    glowing.emissiveIntensity=night ? 3.5 : 0;
-    spots.forEach(spot=>{spot.intensity=night ? 420 : 0;});
+  function setMode(mode: LightMode, light?: SolarReading) {
+    const power = light ? artificialPower(light.altitude) : mode === 'night' ? 1 : 0;
+    const daylight = light ? T.MathUtils.smoothstep(light.altitude, -7, 14) : 1 - power;
+    sky.color.set('#b1c2ed').lerp(new T.Color('#f1f2f6'), daylight);
+    sky.groundColor.set('#525369').lerp(new T.Color('#8f7865'), daylight);
+    sky.intensity = T.MathUtils.lerp(1.02, 1.87, daylight);
+    if (light) sun.position.set(...light.direction).multiplyScalar(165);
+    else sun.position.set(-82, 110, -37);
+    sun.visible = light ? light.altitude > 0 : mode === 'day';
+    sun.intensity = light ? 2.78 * Math.pow(Math.max(0, light.direction[1]), .52) : 2.39;
+    sun.color.set(light && light.altitude < 15 ? '#ffd4ae' : '#ffe7c3');
+    sun.shadow.needsUpdate = sun.visible;
+    glowing.emissiveIntensity = 3.5 * power;
+    for (const projector of spots) {
+      projector.visible = power > .002;
+      projector.intensity = (projector.castShadow ? 790 : 525) * power;
+    }
   }
   setMode('day');
   return {group,setMode};
